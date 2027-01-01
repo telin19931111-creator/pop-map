@@ -91,7 +91,7 @@
     .project-pin-status { font-size: 10px; padding: 1px 5px; border-radius: 999px; background: rgba(255,255,255,0.28); margin-left: 2px; }
     .project-pin-arrow { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #dc2626; margin-top: -1px; }
 
-    .gallery-stage { position: relative; background: #0f172a; border-radius: 8px; height: 360px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; }
+    .gallery-stage { position: relative; background: #0f172a; border-radius: 8px; height: 420px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; }
     .gallery-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .gallery-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; display: flex; align-items: center; justify-content: center; padding: 0; }
     .gallery-nav.prev { left: 10px; } .gallery-nav.next { right: 10px; }
@@ -169,12 +169,10 @@
         <input id="projectSearchInput" type="text" class="search-input" placeholder="搜尋建案名稱或區域..." oninput="renderAll()" />
         <div class="status-tabs">
           <button class="tab-btn active" onclick="setProjectStatusFilter('全部', this)">全部</button>
+          <button class="tab-btn" onclick="setProjectStatusFilter('預備中', this)">預備中</button>
           <button class="tab-btn" onclick="setProjectStatusFilter('熱銷', this)">熱銷</button>
           <button class="tab-btn" onclick="setProjectStatusFilter('完銷', this)">完銷</button>
           <button class="tab-btn" onclick="setProjectStatusFilter('交屋', this)">交屋</button>
-         <button class="tab-btn" onclick="setProjectStatusFilter('預備中', this)">預備中</button>
-
-
         </div>
       </div>
       <div id="sidebarList" class="point-list"></div>
@@ -183,18 +181,21 @@
   </div>
   <div class="map-hint">編輯模式中：點擊地圖任意位置可直接帶入新增座標</div>
 
-  <!-- Gallery Modal -->
+  <!-- Gallery / Image Lightbox Modal -->
   <div id="galleryModal" class="modal-backdrop">
-    <div class="modal" style="width:680px;">
-      <h2 id="galleryTitle">歷屆上掛稿面</h2>
+    <div class="modal" style="width:720px;">
+      <h2 id="galleryTitle">圖片檢視</h2>
       <div class="gallery-stage">
         <button class="gallery-nav prev" onclick="stepGallery(-1)">‹</button>
-        <img id="galleryMainImg" src="" alt="稿面" />
+        <img id="galleryMainImg" src="" alt="圖片預覽" />
         <button class="gallery-nav next" onclick="stepGallery(1)">›</button>
       </div>
       <div id="galleryCaption" style="font-size:12px;color:var(--muted);margin-bottom:8px;text-align:center;"></div>
       <div id="galleryThumbs" class="gallery-thumbs"></div>
-      <div class="modal-footer"><button class="btn-outline" onclick="closeModal('galleryModal')">關閉</button></div>
+      <div class="modal-footer">
+        <a id="galleryOpenRaw" href="#" target="_blank" class="btn-outline btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">另開原圖</a>
+        <button class="btn-outline" onclick="closeModal('galleryModal')">關閉</button>
+      </div>
     </div>
   </div>
 
@@ -207,16 +208,18 @@
         <div class="form-group">
           <label>建案銷況</label>
           <select id="projStatus" onchange="syncProjectColorByStatus()">
-            <option value="預備中">預備中</option><option value="熱銷">熱銷</option><option value="完銷">完銷</option><option value="交屋">交屋</option>
+            <option value="預備中">預備中</option>
+            <option value="熱銷">熱銷</option>
+            <option value="完銷">完銷</option>
+            <option value="交屋">交屋</option>
           </select>
         </div>
         <div class="form-group"><label>緯度 (Lat)</label><input id="projLat" type="number" step="0.000001" /></div>
         <div class="form-group"><label>經度 (Lng)</label><input id="projLng" type="number" step="0.000001" /></div>
-<div class="form-group full" style="flex-direction:row;align-items:center;gap:8px;">
-  <button type="button" class="btn-outline btn-sm" onclick="startRepickProjectOnMap()">📍 在地圖上釘選／微調廠辦位置</button>
-  <span id="projPickStatus" style="font-size:12px;color:var(--muted);"></span>
-</div>
-
+        <div class="form-group full" style="flex-direction:row;align-items:center;gap:8px;">
+          <button type="button" class="btn-outline btn-sm" onclick="startRepickProjectOnMap()">📍 在地圖上釘選／微調廠辦位置</button>
+          <span id="projPickStatus" style="font-size:12px;color:var(--muted);"></span>
+        </div>
         <div class="form-group full">
           <label>自訂標點圖示（Emoji / 文字 / 圖片網址）</label>
           <input id="projIcon" type="text" placeholder="🏢" />
@@ -258,11 +261,11 @@
         <div class="form-group"><label>所屬廠商</label><select id="pVendor" onchange="autoFillVendorPhone()"></select></div>
         <div class="form-group full"><label>點位名稱 / 地址</label><input id="pAddress" type="text" placeholder="新北市..." /></div>
         <div class="form-group"><label>緯度 (Lat)</label><input id="pLat" type="number" step="0.000001" /></div>
-        <div class="form-group"><label>經度 (Lng)</label><input id="pLng" type="number" step="0.000001" /></div><div class="form-group full" style="flex-direction:row;align-items:center;gap:8px;">
-  <button type="button" class="btn-outline btn-sm" onclick="startRepickOnMap()">📍 在地圖上釘選／微調位置（自動帶入座標與地址）</button>
-  <span id="pickStatus" style="font-size:12px;color:var(--muted);"></span>
-</div>
-
+        <div class="form-group"><label>經度 (Lng)</label><input id="pLng" type="number" step="0.000001" /></div>
+        <div class="form-group full" style="flex-direction:row;align-items:center;gap:8px;">
+          <button type="button" class="btn-outline btn-sm" onclick="startRepickOnMap()">📍 在地圖上釘選／微調位置（自動帶入座標與地址）</button>
+          <span id="pickStatus" style="font-size:12px;color:var(--muted);"></span>
+        </div>
         <div class="form-group"><label>聯絡電話</label><input id="pPhone" type="text" /></div>
         <div class="form-group">
           <label id="sizeLabel">尺寸（台尺）</label>
@@ -274,9 +277,14 @@
         <div class="form-group"><label>合約月數</label><input id="pMonths" type="number" min="1" value="3" oninput="onStatusOrDateChange()" /></div>
         <div class="form-group full"><div id="computedContract" class="computed-box">合約期間試算：尚未設定起租日</div></div>
         <div class="form-group full">
-          <label>點位卡上傳（預選/提案用，支援圖片或 PDF 連結）</label>
+          <label>點位卡上傳（預選/提案用，支援 Google Drive 連結或上傳圖片）</label>
           <input id="pCardFile" type="file" accept="image/*,application/pdf" />
-          <input id="pCardUrl" type="text" placeholder="或貼上 Google Drive 點位卡網址..." style="margin-top:4px;" />
+          <input id="pCardUrl" type="text" placeholder="或貼上 Google Drive 點位卡網址..." style="margin-top:4px;" oninput="renderCardPreview(this.value)" />
+          <div id="pCardPreviewWrap" style="display:none;align-items:center;gap:8px;margin-top:6px;background:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:6px 8px;">
+            <img id="pCardPreviewImg" src="" style="width:64px;height:48px;object-fit:cover;border-radius:4px;border:1px solid #d1d5db;cursor:pointer;" onclick="openSingleImage(document.getElementById('pCardUrl').value, '點位卡預覽')" />
+            <div style="font-size:12px;flex:1;color:var(--muted);">目前已設定點位卡（貼上新網址或重傳檔案即可替換）</div>
+            <button type="button" class="btn-outline btn-sm" style="color:var(--red);" onclick="clearCardPreview()">移除</button>
+          </div>
         </div>
         <div class="form-group full">
           <label>上傳新稿面照片（不覆蓋舊稿面，最新置頂）</label>
@@ -284,7 +292,7 @@
           <input id="pPhotoUrl" type="text" placeholder="或貼上新稿面圖片網址..." style="margin-top:4px;" />
         </div>
         <div id="existingPhotosWrap" class="form-group full" style="display:none;">
-          <label>已儲存的歷屆稿面（最新在最前）</label>
+          <label>已儲存的歷屆稿面（最新在最前，點右上 × 可刪除）</label>
           <div id="existingPhotosList" class="gallery-thumbs"></div>
         </div>
         <div class="form-group full"><label>備註</label><textarea id="pNote" rows="2"></textarea></div>
@@ -330,27 +338,36 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const STORAGE_KEY = "yuanfu_pop_system_v3";
+    const STORAGE_KEY = "yuanfu_pop_system_v5";
     const API_KEY = "yuanfu_pop_api_url";
 
     const DEFAULT_DATA = {
       projects: [
         { id: "proj-1", name: "德林天行 T1（興化段）", status: "熱銷", lat: 25.0598, lng: 121.4593, icon: "🏢", color: "#dc2626", show: true, note: "A3站 綠廠辦" },
-        { id: "proj-2", name: "員福段", status: "熱銷", lat: 24.9740, lng: 121.4440, icon: "🏗️", color: "#dc2626", show: true, note: "土城區員福街1號" }
+        { id: "proj-2", name: "員福段", status: "預備中", lat: 24.9740, lng: 121.4440, icon: "🏗️", color: "#7e22ce", show: true, note: "土城區員福街1號" }
       ],
       vendors: [
         { name: "醒目廣告", contact: "王先生", phone: "0932-370-421", note: "03-218-0809" },
         { name: "上贊廣告", contact: "", phone: "", note: "" },
         { name: "奇摩廣告", contact: "", phone: "", note: "" },
         { name: "豪勝廣告", contact: "", phone: "02-2808-3881", note: "" },
-        { name: "亞敘溝通", contact: "小鄭", phone: "", note: "新聞稿" }
+        { name: "亞敘溝通", contact: "小鄭", phone: "", note: "新聞稿" },
+        { name: "巨勳廣告", contact: "", phone: "(02)2250-6660", note: "新北市板橋區雙十路二段96號3樓" },
+        { name: "承聚廣告企業社", contact: "", phone: "0925-611037", note: "" },
+        { name: "遠見廣告事業有限公司", contact: "", phone: "0977-411-555 / 02-8292-5755", note: "統編:42727010 / Vision42727010@gmail.com" }
       ],
       points: [
         { id: "pt-1", status: "上掛中", renewal: "續約中", address: "新北市新莊區五工路99號4-6F", lat: 25.0638, lng: 121.4547, vendor: "上贊廣告", phone: "", size: "40 × 25", quote: 0, rent: 32000, startDate: "2025-11-16", months: 3, cardUrl: "", photos: [], note: "編號【莊】491；最新現場稿面：115/05/05；舊版：114/09/23" },
         { id: "pt-2", status: "上掛中", renewal: "續約中", address: "新北市新莊區思源路117號逆向(A)", lat: 25.0416, lng: 121.4596, vendor: "醒目廣告", phone: "0932-370-421", size: "寬38 × 高20.4", quote: 49000, rent: 45000, startDate: "2025-10-24", months: 6, cardUrl: "", photos: [], note: "編號242261；鐵架含燈合法架；最新現場稿面：115/05/05" },
         { id: "pt-3", status: "上掛中", renewal: "續約中", address: "新北市三重區重安街102號", lat: 25.0561, lng: 121.4912, vendor: "奇摩廣告", phone: "", size: "寬40 × 高30", quote: 64000, rent: 58000, startDate: "2025-11-01", months: 3, cardUrl: "", photos: [], note: "往新莊方向、夜間照明有執照；最新現場稿面：115/05/05；舊版：114/10/17" },
         { id: "pt-4", status: "上掛中", renewal: "續約中", address: "新北市三重區光復路二段2號", lat: 25.0457, lng: 121.4716, vendor: "豪勝廣告", phone: "02-2808-3881", size: "寬26 × 高18.5", quote: 0, rent: 31000, startDate: "2025-11-01", months: 3, cardUrl: "", photos: [], note: "壁面；窗戶需打V字孔；最新現場稿面：115/05/05" },
-        { id: "pt-5", status: "上掛中", renewal: "續約中", address: "新北市新莊區新北大道二段312號(南面)", lat: 25.0609, lng: 121.4590, vendor: "奇摩廣告", phone: "", size: "60 × 60", quote: 68000, rent: 52000, startDate: "2023-12-01", months: 6, cardUrl: "", photos: [], note: "桃捷旁超大尺寸；最新現場稿面：115/05/05；舊版：114/11/05、114/04/22" }
+        { id: "pt-5", status: "上掛中", renewal: "續約中", address: "新北市新莊區新北大道二段312號(南面)", lat: 25.0609, lng: 121.4590, vendor: "奇摩廣告", phone: "", size: "60 × 60", quote: 68000, rent: 52000, startDate: "2023-12-01", months: 6, cardUrl: "", photos: [], note: "桃捷旁超大尺寸；最新現場稿面：115/05/05；舊版：114/11/05、114/04/22" },
+        { id: "pt-p1", status: "預選", renewal: "無", address: "新北市板橋區四川路二段96號-B3", lat: 24.9965, lng: 121.4525, vendor: "巨勳廣告", phone: "(02)2250-6660", size: "高15.8 × 寬31", quote: 18000, rent: 0, startDate: "", months: 3, cardUrl: "https://drive.google.com/file/d/1EzVfcOlQ-WtCoDARaIDngroN-W6_MERw/view?usp=drivesdk", photos: [], note: "亞東商圈-B3面(往土城方向)；噴畫帆布牆面廣告；約高480cm×寬938cm；颱風天須拆除帆布" },
+        { id: "pt-p2", status: "預選", renewal: "無", address: "新北市土城區中華路二段52號", lat: 24.9772, lng: 121.4415, vendor: "承聚廣告企業社", phone: "0925-611037", size: "寬31.5 × 高24", quote: 26000, rent: 0, startDate: "", months: 3, cardUrl: "https://drive.google.com/file/d/1LhoM-s46ZWDsAMNPuwdQcfhDSrNM5YiU/view?usp=drivesdk", photos: [], note: "壁面；中華路與城林路口附近" },
+        { id: "pt-p3", status: "預選", renewal: "無", address: "新北市土城區中華路二段171號3樓", lat: 24.9760, lng: 121.4418, vendor: "遠見廣告事業有限公司", phone: "0977-411-555", size: "高10 × 寬38", quote: 25000, rent: 0, startDate: "", months: 3, cardUrl: "https://drive.google.com/file/d/1_K5b435srqVvfZiVhqn7MwmKAanpACjN/view?usp=drivesdk", photos: [], note: "鐵架；城林路口/城林橋往中華路二段；施作前需通知廠商、請依實際丈量為準、遇颱風需拆除" },
+        { id: "pt-p4", status: "預選", renewal: "無", address: "新北市板橋區四川路一段467號", lat: 24.9990, lng: 121.4542, vendor: "遠見廣告事業有限公司", phone: "0977-411-555", size: "高15 × 寬38", quote: 33000, rent: 0, startDate: "", months: 3, cardUrl: "https://drive.google.com/file/d/1OroMBBrzeSM8WgOw16bkEW5XfDSUddBk/view?usp=drivesdk", photos: [], note: "壁面；遠東通訊園區Tpark/信義路與四川路二段口；施作前需通知廠商、請依壁虎丈量上掛、施工需吊車" },
+        { id: "pt-p5", status: "預選", renewal: "無", address: "新北市土城區中央路一段125號5樓", lat: 24.9852, lng: 121.4480, vendor: "醒目廣告", phone: "0932-370-421", size: "寬53 × 高14", quote: 36000, rent: 0, startDate: "", months: 3, cardUrl: "https://drive.google.com/file/d/1195ii9JiSZk5kmA4Y9wuIEdAdcNRF7_U/view?usp=drivesdk", photos: [], note: "編號236164；壁面；中央路與裕民路口附近；以實際丈量尺寸為主；請按4樓電鈴不要按5樓、拆掛帆布須將鐵絲清除乾淨、須提前一天聯絡施工時間" },
+        { id: "pt-p6", status: "預選", renewal: "無", address: "新北市土城區中華路二段169巷6號", lat: 24.9762, lng: 121.4418, vendor: "醒目廣告", phone: "0932-370-421", size: "寬52 × 高12", quote: 49000, rent: 0, startDate: "", months: 3, cardUrl: "https://drive.google.com/file/d/1LIIBgJ19RR2Tz610oK8oIrk59HukD1FM/view?usp=drivesdk", photos: [], note: "編號236189；鐵架；許可字號:111廣寓字第0206號；中華路二段與城林路口；以實際丈量尺寸為主；颱風須捲帆布、拆掛帆布須將鐵絲清除乾淨、須提前聯絡掛帆布時間" }
       ]
     };
 
@@ -367,131 +384,166 @@
     let tempEditingPointDraft = null;
     let isPickingProjectLocation = false;
     let tempEditingProjectDraft = null;
-
     let selectedId = null;
     let markersMap = {}, projMarkersMap = {};
     let galleryPhotos = [], galleryIndex = 0;
 
-    const map = L.map("map").setView([25.0550, 121.4660], 13);
+    const map = L.map("map").setView([25.0150, 121.4550], 12);
     L.tileLayer("https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}", {
       attribution: "&copy; 內政部國土測繪中心", maxZoom: 19
     }).addTo(map);
     const projectLayer = L.layerGroup().addTo(map);
     const markerLayer = L.layerGroup().addTo(map);
-      async function reverseGeocode(lat, lng) {
-  try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=zh-TW`
-    );
-    const data = await res.json();
-    return data.display_name || "";
-  } catch (e) {
-    return "";
-  }
-}
-function startRepickProjectOnMap() {
-  tempEditingProjectDraft = {
-    id: editingProjectId,
-    name: document.getElementById("projName").value,
-    status: document.getElementById("projStatus").value,
-    icon: document.getElementById("projIcon").value,
-    color: document.getElementById("projColor").value,
-    show: document.getElementById("projShow").checked,
-    note: document.getElementById("projNote").value
-  };
-  isPickingProjectLocation = true;
-  closeModal("projectModal");
-  document.querySelector(".map-hint").textContent = "請在地圖上點擊廠辦／建案基地的正確位置...";
-}
 
-function startRepickOnMap() {
-  tempEditingPointDraft = {
-    id: editingPointId,
-    status: document.getElementById("pStatus").value,
-    vendor: document.getElementById("pVendor").value,
-    address: document.getElementById("pAddress").value,
-    phone: document.getElementById("pPhone").value,
-    size: document.getElementById("pSize").value,
-    quote: document.getElementById("pQuote").value,
-    rent: document.getElementById("pRent").value,
-    startDate: document.getElementById("pStartDate").value,
-    months: document.getElementById("pMonths").value,
-    cardUrl: document.getElementById("pCardUrl").value,
-    note: document.getElementById("pNote").value,
-    photos: tempPointPhotos
-  };
-  isPickingLocation = true;
-  closeModal("pointModal");
-  document.querySelector(".map-hint").textContent = "請在地圖上點擊正確的建築物或路口位置...";
-}
+    function toDriveThumb(url) {
+      if (!url) return "";
+      const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : url;
+    }
 
-map.on("click", async (e) => {
-  if (!isEditing) return;
-  const lat = e.latlng.lat.toFixed(6);
-  const lng = e.latlng.lng.toFixed(6);
+    function openSingleImage(url, title) {
+      if (!url) return;
+      galleryPhotos = [{ url: toDriveThumb(url), rawUrl: url, date: "原圖預覽" }];
+      galleryIndex = 0;
+      document.getElementById("galleryTitle").textContent = title || "點位卡放大檢視";
+      renderGallery();
+      document.getElementById("galleryModal").classList.add("show");
+    }
 
-    // 若為「廠辦／建案重新釘選」
-  if (isPickingProjectLocation && tempEditingProjectDraft) {
-    isPickingProjectLocation = false;
-    document.querySelector(".map-hint").textContent = "編輯模式中：點擊地圖任意位置可直接帶入新增座標";
-    const d = tempEditingProjectDraft;
-    tempEditingProjectDraft = null;
-    openProjectModal(d.id, lat, lng);
-    document.getElementById("projName").value = d.name;
-    document.getElementById("projStatus").value = d.status;
-    document.getElementById("projIcon").value = d.icon;
-    document.getElementById("projColor").value = d.color;
-    document.getElementById("projShow").checked = d.show;
-    document.getElementById("projNote").value = d.note;
-    document.getElementById("projLat").value = lat;
-    document.getElementById("projLng").value = lng;
-    const ps = document.getElementById("projPickStatus");
-    if (ps) ps.textContent = `已更新座標：${lat}, ${lng}`;
-    return;
-  }
+    function renderCardPreview(url) {
+      const wrap = document.getElementById("pCardPreviewWrap");
+      const img = document.getElementById("pCardPreviewImg");
+      if (!wrap || !img) return;
+      if (url && url.trim()) {
+        img.src = toDriveThumb(url.trim());
+        wrap.style.display = "flex";
+      } else {
+        img.src = "";
+        wrap.style.display = "none";
+      }
+    }
 
-  if (sidebarView === "projects" && !isPickingLocation) {
-    openProjectModal(null, lat, lng);
-    return;
-  }
+    function clearCardPreview() {
+      document.getElementById("pCardUrl").value = "";
+      document.getElementById("pCardFile").value = "";
+      renderCardPreview("");
+    }
 
+    function removeExistingPhoto(index) {
+      tempPointPhotos.splice(index, 1);
+      renderExistingPhotosPreview();
+    }
 
-  // 若為「原點位重新釘選」
-  if (isPickingLocation && tempEditingPointDraft) {
-    isPickingLocation = false;
-    document.querySelector(".map-hint").textContent = "編輯模式中：點擊地圖任意位置可直接帶入新增座標";
-    const d = tempEditingPointDraft;
-    tempEditingPointDraft = null;
-    openPointModal(d.id, lat, lng);
-    document.getElementById("pStatus").value = d.status;
-    document.getElementById("pVendor").value = d.vendor;
-    document.getElementById("pPhone").value = d.phone;
-    document.getElementById("pSize").value = d.size;
-    document.getElementById("pQuote").value = d.quote;
-    document.getElementById("pRent").value = d.rent;
-    document.getElementById("pStartDate").value = d.startDate;
-    document.getElementById("pMonths").value = d.months;
-    document.getElementById("pCardUrl").value = d.cardUrl;
-    document.getElementById("pNote").value = d.note;
-    document.getElementById("pAddress").value = d.address;
-    tempPointPhotos = d.photos;
-    renderExistingPhotosPreview();
-    onStatusOrDateChange();
-  } else {
-    openPointModal(null, lat, lng);
-  }
+    async function reverseGeocode(lat, lng) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=zh-TW`);
+        const data = await res.json();
+        return data.display_name || "";
+      } catch (e) {
+        return "";
+      }
+    }
 
-  document.getElementById("pLat").value = lat;
-  document.getElementById("pLng").value = lng;
-  const statusEl = document.getElementById("pickStatus");
-  if (statusEl) statusEl.textContent = "正在反查地址...";
-  const addr = await reverseGeocode(lat, lng);
-  if (addr && !document.getElementById("pAddress").value.trim()) {
-    document.getElementById("pAddress").value = addr;
-  }
-  if (statusEl) statusEl.textContent = addr ? `已反查：${addr.slice(0, 28)}...` : "已帶入座標（地址請手動確認）";
-});
+    function startRepickProjectOnMap() {
+      tempEditingProjectDraft = {
+        id: editingProjectId,
+        name: document.getElementById("projName").value,
+        status: document.getElementById("projStatus").value,
+        icon: document.getElementById("projIcon").value,
+        color: document.getElementById("projColor").value,
+        show: document.getElementById("projShow").checked,
+        note: document.getElementById("projNote").value
+      };
+      isPickingProjectLocation = true;
+      closeModal("projectModal");
+      document.querySelector(".map-hint").textContent = "請在地圖上點擊廠辦／建案基地的正確位置...";
+    }
 
+    function startRepickOnMap() {
+      tempEditingPointDraft = {
+        id: editingPointId,
+        status: document.getElementById("pStatus").value,
+        vendor: document.getElementById("pVendor").value,
+        address: document.getElementById("pAddress").value,
+        phone: document.getElementById("pPhone").value,
+        size: document.getElementById("pSize").value,
+        quote: document.getElementById("pQuote").value,
+        rent: document.getElementById("pRent").value,
+        startDate: document.getElementById("pStartDate").value,
+        months: document.getElementById("pMonths").value,
+        cardUrl: document.getElementById("pCardUrl").value,
+        note: document.getElementById("pNote").value,
+        photos: tempPointPhotos
+      };
+      isPickingLocation = true;
+      closeModal("pointModal");
+      document.querySelector(".map-hint").textContent = "請在地圖上點擊正確的建築物或路口位置...";
+    }
+
+    map.on("click", async (e) => {
+      if (!isEditing) return;
+      const lat = e.latlng.lat.toFixed(6);
+      const lng = e.latlng.lng.toFixed(6);
+
+      if (isPickingProjectLocation && tempEditingProjectDraft) {
+        isPickingProjectLocation = false;
+        document.querySelector(".map-hint").textContent = "編輯模式中：點擊地圖任意位置可直接帶入新增座標";
+        const d = tempEditingProjectDraft;
+        tempEditingProjectDraft = null;
+        openProjectModal(d.id, lat, lng);
+        document.getElementById("projName").value = d.name;
+        document.getElementById("projStatus").value = d.status;
+        document.getElementById("projIcon").value = d.icon;
+        document.getElementById("projColor").value = d.color;
+        document.getElementById("projShow").checked = d.show;
+        document.getElementById("projNote").value = d.note;
+        document.getElementById("projLat").value = lat;
+        document.getElementById("projLng").value = lng;
+        const ps = document.getElementById("projPickStatus");
+        if (ps) ps.textContent = `已更新座標：${lat}, ${lng}`;
+        return;
+      }
+
+      if (sidebarView === "projects" && !isPickingLocation) {
+        openProjectModal(null, lat, lng);
+        return;
+      }
+
+      if (isPickingLocation && tempEditingPointDraft) {
+        isPickingLocation = false;
+        document.querySelector(".map-hint").textContent = "編輯模式中：點擊地圖任意位置可直接帶入新增座標";
+        const d = tempEditingPointDraft;
+        tempEditingPointDraft = null;
+        openPointModal(d.id, lat, lng);
+        document.getElementById("pStatus").value = d.status;
+        document.getElementById("pVendor").value = d.vendor;
+        document.getElementById("pPhone").value = d.phone;
+        document.getElementById("pSize").value = d.size;
+        document.getElementById("pQuote").value = d.quote;
+        document.getElementById("pRent").value = d.rent;
+        document.getElementById("pStartDate").value = d.startDate;
+        document.getElementById("pMonths").value = d.months;
+        document.getElementById("pCardUrl").value = d.cardUrl;
+        renderCardPreview(d.cardUrl);
+        document.getElementById("pNote").value = d.note;
+        document.getElementById("pAddress").value = d.address;
+        tempPointPhotos = d.photos;
+        renderExistingPhotosPreview();
+        onStatusOrDateChange();
+      } else {
+        openPointModal(null, lat, lng);
+      }
+
+      document.getElementById("pLat").value = lat;
+      document.getElementById("pLng").value = lng;
+      const statusEl = document.getElementById("pickStatus");
+      if (statusEl) statusEl.textContent = "正在反查地址...";
+      const addr = await reverseGeocode(lat, lng);
+      if (addr && !document.getElementById("pAddress").value.trim()) {
+        document.getElementById("pAddress").value = addr;
+      }
+      if (statusEl) statusEl.textContent = addr ? `已反查：${addr.slice(0, 28)}...` : "已帶入座標（地址請手動確認）";
+    });
 
     function loadData() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -545,17 +597,15 @@ map.on("click", async (e) => {
     function syncProjectColorByStatus() {
       const s = document.getElementById("projStatus").value;
       document.getElementById("projColor").value =
-  s === "預備中" ? "#7e22ce" :
-  s === "熱銷" ? "#dc2626" :
-  s === "完銷" ? "#ea580c" : "#2563eb";
-
-
+        s === "預備中" ? "#7e22ce" :
+        s === "熱銷" ? "#dc2626" :
+        s === "完銷" ? "#ea580c" : "#2563eb";
     }
     function renderProjectMarkers() {
       projectLayer.clearLayers(); projMarkersMap = {};
       state.projects.forEach(pr => {
         if (pr.show === false) return;
-        const col = pr.color || (pr.status === "熱銷" ? "#dc2626" : pr.status === "完銷" ? "#ea580c" : "#2563eb");
+        const col = pr.color || (pr.status === "預備中" ? "#7e22ce" : pr.status === "熱銷" ? "#dc2626" : pr.status === "完銷" ? "#ea580c" : "#2563eb");
         const icon = L.divIcon({
           className: "",
           html: `<div class="project-pin-wrap"><div class="project-pin-label" style="background:${col};"><span>${pr.icon || "🏢"}</span><span>${pr.name}</span><span class="project-pin-status">${pr.status}</span></div><div class="project-pin-arrow" style="border-top-color:${col};"></div></div>`,
@@ -580,38 +630,13 @@ map.on("click", async (e) => {
     async function saveAndExitEdit() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
       catch (e) { alert("儲存空間已滿（上傳的照片可能過大），建議改用圖片網址。"); return; }
-      const apiUrl = localStorage.getItem(API_KEY);
+      const apiUrl = localStorage.getItem(API_KEY) || (DEFAULT_API_URL.includes("貼上你的真實網址") ? "" : DEFAULT_API_URL);
       if (apiUrl) {
         try { await fetch(apiUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "syncAll", data: state }) }); } catch (err) {}
       }
       isEditing = false; backupState = null; document.body.classList.remove("is-editing");
       const b = document.getElementById("modeBadge"); b.textContent = "瀏覽模式（唯讀）"; b.classList.remove("editing");
-// 1. 把這裡換成你部署後取得的 Apps Script /exec 網址
-const DEFAULT_API_URL = "https://script.google.com/macros/s/你的網址/exec";
-
-async function loadFromCloud() {
-  const apiUrl = localStorage.getItem(API_KEY) || DEFAULT_API_URL;
-  if (!apiUrl || apiUrl.includes("你的網址")) return;
-
-  try {
-    const res = await fetch(apiUrl);
-    const json = await res.json();
-    if (json.status === "ok" && json.data) {
-      if (json.data.points?.length) state.points = json.data.points;
-      if (json.data.projects?.length) state.projects = json.data.projects;
-      if (json.data.vendors?.length) state.vendors = json.data.vendors;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-    }
-  } catch (err) {
-    console.warn("雲端讀取失敗，先顯示本機資料：", err);
-  }
-}
-
-renderAll();
-loadFromCloud(); // 網頁一打開就自動從 Google Sheets 拉取最新資料
-     
- renderAll(); alert("已儲存所有資料！");
+      renderAll(); alert("已儲存所有資料！");
     }
     function populateVendorSelects() {
       const f = document.getElementById("vendorFilter"), cur = f.value;
@@ -648,8 +673,28 @@ loadFromCloud(); // 網頁一打開就自動從 Google Sheets 拉取最新資料
         });
         const range = calcContractRange(p.startDate, p.months);
         const photos = p.photos || [];
-        const cardLinkHtml = p.cardUrl ? `<div>點位卡：<a href="${p.cardUrl}" target="_blank">開啟檢視</a></div>` : "";
         const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+
+        const previewHtml = p.status === "預選"
+          ? (p.cardUrl
+              ? `<div style="margin-top:6px;">
+                   <img src="${toDriveThumb(p.cardUrl)}"
+                        onclick="openSingleImage('${p.cardUrl}','${p.address} — 點位卡')"
+                        style="width:100%;max-height:130px;object-fit:cover;border-radius:5px;cursor:pointer;border:1px solid #d1d5db;"
+                        title="點擊放大檢視點位卡" />
+                   <div style="font-size:11px;color:#6b7280;text-align:center;margin-top:2px;">點擊點位卡放大瀏覽</div>
+                 </div>`
+              : "")
+          : (photos.length
+              ? `<div style="margin-top:6px;">
+                   <img src="${toDriveThumb(photos[0].url)}"
+                        onclick="openGallery('${p.id}')"
+                        style="width:100%;max-height:130px;object-fit:cover;border-radius:5px;cursor:pointer;border:1px solid #d1d5db;"
+                        title="點擊瀏覽歷屆稿面" />
+                   <div style="font-size:11px;color:#6b7280;text-align:center;margin-top:2px;">最新稿面（共 ${photos.length} 版，點擊瀏覽歷屆）</div>
+                 </div>`
+              : "");
+
         markersMap[p.id] = L.marker([p.lat, p.lng], { icon }).addTo(markerLayer).bindPopup(`
           <div style="font-size:13px;line-height:1.5;min-width:220px;">
             <div>${p.seq ? `<b>[${p.seq}]</b> ` : ""}<span style="color:${bg};font-weight:700;">${p.status}</span></div>
@@ -659,8 +704,7 @@ loadFromCloud(); // 網頁一打開就自動從 Google Sheets 拉取最新資料
             ${p.quote ? `<div>報價：NT$${Number(p.quote).toLocaleString()}/月</div>` : ""}
             <div>月租：NT$${(Number(p.rent) || 0).toLocaleString()}/月</div>
             <div>租期：${range.label}</div>
-            ${cardLinkHtml}
-            ${photos.length ? `<div style="margin-top:6px;"><img src="${photos[0].url}" onclick="openGallery('${p.id}')" style="width:100%;max-height:100px;object-fit:cover;border-radius:5px;cursor:pointer;" /></div>` : ""}
+            ${previewHtml}
             <a href="${gmapsUrl}" target="_blank" style="display:inline-block;margin-top:8px;padding:4px 10px;background:#1e3a5f;color:#fff;border-radius:5px;text-decoration:none;font-size:12px;">開啟 Google 地圖導航</a>
           </div>
         `);
@@ -672,6 +716,9 @@ loadFromCloud(); // 網頁一打開就自動從 Google Sheets 拉取最新資料
           const range = calcContractRange(p.startDate, p.months);
           const photos = p.photos || [];
           const moneyText = p.status === "預選" && p.quote ? `報價 NT$${Number(p.quote).toLocaleString()}/月` : `NT$${(Number(p.rent) || 0).toLocaleString()}/月`;
+          const thumbRowHtml = p.status === "預選" && p.cardUrl
+            ? `<div class="card-thumb-row" onclick="event.stopPropagation();openSingleImage('${p.cardUrl}','${p.address} — 點位卡')"><img src="${toDriveThumb(p.cardUrl)}" /><div style="font-size:12px;"><b>點位卡預覽</b><br/><span style="color:var(--muted);">點擊放大瀏覽</span></div></div>`
+            : (photos.length ? `<div class="card-thumb-row" onclick="event.stopPropagation();openGallery('${p.id}')"><img src="${toDriveThumb(photos[0].url)}" /><div style="font-size:12px;"><b>最新稿面（${photos[0].date || ""}）</b><br/><span style="color:var(--muted);">點擊瀏覽共 ${photos.length} 版</span></div></div>` : "");
           return `
             <div class="point-card ${selectedId === p.id ? "active" : ""}" onclick="focusPoint('${p.id}')">
               <div class="card-top">
@@ -682,12 +729,11 @@ loadFromCloud(); // 網頁一打開就自動從 Google Sheets 拉取最新資料
               <div class="card-meta">
                 尺寸：${p.size || "未填"} 台尺｜廠商：${p.vendor || "-"}${p.phone ? ` (${p.phone})` : ""}<br/>
                 租期：${range.label}
-                ${p.cardUrl ? `<br/>點位卡：<a href="${p.cardUrl}" target="_blank" onclick="event.stopPropagation()">開啟點位卡</a>` : ""}
                 ${p.note ? `<br/>備註：${p.note}` : ""}
               </div>
-              ${photos.length ? `<div class="card-thumb-row" onclick="event.stopPropagation();openGallery('${p.id}')"><img src="${photos[0].url}" /><div style="font-size:12px;"><b>最新稿面（${photos[0].date || ""}）</b><br/><span style="color:var(--muted);">點擊瀏覽共 ${photos.length} 版</span></div></div>` : ""}
+              ${thumbRowHtml}
               ${isEditing ? `<div class="card-actions" onclick="event.stopPropagation()">
-                <button class="btn-outline btn-sm" onclick="openPointModal('${p.id}')">編輯 / 上傳稿面</button>
+                <button class="btn-outline btn-sm" onclick="openPointModal('${p.id}')">編輯 / 圖片管理</button>
                 ${p.status === "上掛中" ? `<button class="btn-danger btn-sm" onclick="markRemoved('${p.id}')">變更為已下刊</button>` : ""}
                 <button class="btn-outline btn-sm" style="color:var(--red);margin-left:auto;" onclick="deletePoint('${p.id}')">刪除</button>
               </div>` : ""}
@@ -709,9 +755,14 @@ loadFromCloud(); // 網頁一打開就自動從 Google Sheets 拉取最新資料
     function focusProject(id) { selectedId = id; const pr = state.projects.find(x => x.id === id); if (pr && projMarkersMap[id]) { map.flyTo([pr.lat, pr.lng], 15, { duration: 0.6 }); projMarkersMap[id].openPopup(); } renderAll(); }
     function openGallery(pid) { const p = state.points.find(x => x.id === pid); if (!p || !p.photos || !p.photos.length) return; galleryPhotos = p.photos; galleryIndex = 0; document.getElementById("galleryTitle").textContent = `${p.address} — 歷屆稿面`; renderGallery(); document.getElementById("galleryModal").classList.add("show"); }
     function renderGallery() {
-      const c = galleryPhotos[galleryIndex]; document.getElementById("galleryMainImg").src = c.url;
-      document.getElementById("galleryCaption").textContent = `${galleryIndex === 0 ? "【最新稿面】" : "【歷史稿面】"} ${c.date || ""} (${galleryIndex + 1}/${galleryPhotos.length})`;
-      document.getElementById("galleryThumbs").innerHTML = galleryPhotos.map((ph, i) => `<div class="gallery-thumb ${i === galleryIndex ? "active" : ""}" onclick="galleryIndex=${i};renderGallery();">${i === 0 ? `<span>最新</span>` : ""}<img src="${ph.url}" /></div>`).join("");
+      const c = galleryPhotos[galleryIndex];
+      const imgUrl = toDriveThumb(c.url);
+      document.getElementById("galleryMainImg").src = imgUrl;
+      document.getElementById("galleryOpenRaw").href = c.rawUrl || c.url;
+      document.getElementById("galleryCaption").textContent = `${galleryPhotos.length === 1 ? "" : (galleryIndex === 0 ? "【最新稿面】 " : "【歷史稿面】 ")}${c.date || ""} (${galleryIndex + 1}/${galleryPhotos.length})`;
+      document.getElementById("galleryThumbs").innerHTML = galleryPhotos.length > 1
+        ? galleryPhotos.map((ph, i) => `<div class="gallery-thumb ${i === galleryIndex ? "active" : ""}" onclick="galleryIndex=${i};renderGallery();">${i === 0 ? `<span>最新</span>` : ""}<img src="${toDriveThumb(ph.url)}" /></div>`).join("")
+        : "";
     }
     function stepGallery(d) { galleryIndex = (galleryIndex + d + galleryPhotos.length) % galleryPhotos.length; renderGallery(); }
 
@@ -724,9 +775,9 @@ loadFromCloud(); // 網頁一打開就自動從 Google Sheets 拉取最新資料
         document.getElementById("projIcon").value = pr.icon || "🏢"; document.getElementById("projColor").value = pr.color || "#dc2626";
         document.getElementById("projShow").checked = pr.show !== false; document.getElementById("projNote").value = pr.note || "";
       } else {
-        document.getElementById("projName").value = ""; document.getElementById("projStatus").value = "熱銷";
+        document.getElementById("projName").value = ""; document.getElementById("projStatus").value = "預備中";
         document.getElementById("projLat").value = lat || 24.9740; document.getElementById("projLng").value = lng || 121.4440;
-        document.getElementById("projIcon").value = "🏢"; document.getElementById("projColor").value = "#dc2626";
+        document.getElementById("projIcon").value = "🏢"; document.getElementById("projColor").value = "#7e22ce";
         document.getElementById("projShow").checked = true; document.getElementById("projNote").value = "";
       }
       document.getElementById("projectModal").classList.add("show");
@@ -744,6 +795,7 @@ loadFromCloud(); // 網頁一打開就自動從 Google Sheets 拉取最新資料
       editingPointId = id; populateVendorSelects();
       document.getElementById("pPhotoFile").value = ""; document.getElementById("pPhotoUrl").value = "";
       document.getElementById("pCardFile").value = ""; document.getElementById("pCardUrl").value = "";
+      document.getElementById("pickStatus").textContent = "";
       if (id) {
         const p = state.points.find(x => x.id === id);
         tempPointPhotos = JSON.parse(JSON.stringify(p.photos || []));
@@ -753,13 +805,15 @@ loadFromCloud(); // 網頁一打開就自動從 Google Sheets 拉取最新資料
         document.getElementById("pQuote").value = p.quote || ""; document.getElementById("pRent").value = p.rent || "";
         document.getElementById("pStartDate").value = p.startDate || ""; document.getElementById("pMonths").value = p.months || 3;
         document.getElementById("pCardUrl").value = p.cardUrl || ""; document.getElementById("pNote").value = p.note || "";
+        renderCardPreview(p.cardUrl || "");
       } else {
         tempPointPhotos = [];
         document.getElementById("pStatus").value = "預選"; document.getElementById("pAddress").value = "";
-        document.getElementById("pLat").value = lat || 25.0550; document.getElementById("pLng").value = lng || 121.4660;
+        document.getElementById("pLat").value = lat || 24.9800; document.getElementById("pLng").value = lng || 121.4450;
         document.getElementById("pPhone").value = ""; document.getElementById("pSize").value = "";
         document.getElementById("pQuote").value = ""; document.getElementById("pRent").value = "";
         document.getElementById("pStartDate").value = ""; document.getElementById("pMonths").value = 3; document.getElementById("pNote").value = "";
+        renderCardPreview("");
       }
       renderExistingPhotosPreview(); onStatusOrDateChange();
       document.getElementById("pointModal").classList.add("show");
@@ -767,7 +821,16 @@ loadFromCloud(); // 網頁一打開就自動從 Google Sheets 拉取最新資料
     function renderExistingPhotosPreview() {
       const w = document.getElementById("existingPhotosWrap"), l = document.getElementById("existingPhotosList");
       if (!tempPointPhotos.length) { w.style.display = "none"; return; }
-      w.style.display = "flex"; l.innerHTML = tempPointPhotos.map((ph, i) => `<div class="gallery-thumb active">${i === 0 ? `<span>最新</span>` : ""}<img src="${ph.url}" /></div>`).join("");
+      w.style.display = "flex";
+      l.innerHTML = tempPointPhotos.map((ph, i) => `
+        <div class="gallery-thumb active" style="position:relative;">
+          ${i === 0 ? `<span>最新</span>` : ""}
+          <img src="${toDriveThumb(ph.url)}" onclick="openSingleImage('${ph.url}','稿面預覽（${ph.date || ''}）')" />
+          <button type="button" onclick="event.stopPropagation();removeExistingPhoto(${i})"
+            style="position:absolute;top:2px;right:2px;width:18px;height:18px;padding:0;border-radius:50%;background:rgba(220,38,38,0.9);color:#fff;font-size:11px;line-height:18px;text-align:center;"
+            title="刪除此張稿面">×</button>
+        </div>
+      `).join("");
     }
     function readFiles(fl) { return Promise.all([...fl].map(f => new Promise(r => { const rd = new FileReader(); rd.onload = () => r({ url: rd.result, date: todayROC() }); rd.readAsDataURL(f); }))); }
     function autoFillVendorPhone() { const v = state.vendors.find(x => x.name === document.getElementById("pVendor").value); if (v && v.phone && !document.getElementById("pPhone").value) document.getElementById("pPhone").value = v.phone; }
@@ -784,16 +847,40 @@ loadFromCloud(); // 網頁一打開就自動從 Google Sheets 拉取最新資料
       const newUrl = document.getElementById("pPhotoUrl").value.trim(); if (newUrl) uploaded.unshift({ url: newUrl, date: todayROC() });
       let cardUrl = document.getElementById("pCardUrl").value.trim();
       if (document.getElementById("pCardFile").files.length) { const c = await readFiles(document.getElementById("pCardFile").files); cardUrl = c[0].url; }
-      const obj = { id: editingPointId || ("id-" + Date.now()), status, renewal: status === "上掛中" ? "續約中" : status === "已下刊" ? "已終止" : "無", vendor: document.getElementById("pVendor").value, address: document.getElementById("pAddress").value.trim() || "未命名點位", lat: parseFloat(document.getElementById("pLat").value) || 25.0550, lng: parseFloat(document.getElementById("pLng").value) || 121.4660, phone: document.getElementById("pPhone").value.trim(), size, quote: parseInt(document.getElementById("pQuote").value) || 0, rent: parseInt(document.getElementById("pRent").value) || 0, startDate: document.getElementById("pStartDate").value, months: parseInt(document.getElementById("pMonths").value) || 3, cardUrl, photos: [...uploaded, ...tempPointPhotos], note: document.getElementById("pNote").value.trim() };
+      const obj = { id: editingPointId || ("id-" + Date.now()), status, renewal: status === "上掛中" ? "續約中" : status === "已下刊" ? "已終止" : "無", vendor: document.getElementById("pVendor").value, address: document.getElementById("pAddress").value.trim() || "未命名點位", lat: parseFloat(document.getElementById("pLat").value) || 24.9800, lng: parseFloat(document.getElementById("pLng").value) || 121.4450, phone: document.getElementById("pPhone").value.trim(), size, quote: parseInt(document.getElementById("pQuote").value) || 0, rent: parseInt(document.getElementById("pRent").value) || 0, startDate: document.getElementById("pStartDate").value, months: parseInt(document.getElementById("pMonths").value) || 3, cardUrl, photos: [...uploaded, ...tempPointPhotos], note: document.getElementById("pNote").value.trim() };
       if (editingPointId) { const i = state.points.findIndex(x => x.id === editingPointId); if (i >= 0) state.points[i] = obj; } else state.points.push(obj);
       closeModal("pointModal"); setSidebarView("points");
     }
     function openVendorModal() { document.getElementById("vName").value = ""; document.getElementById("vContact").value = ""; document.getElementById("vPhone").value = ""; document.getElementById("vNote").value = ""; document.getElementById("vendorModal").classList.add("show"); }
     function submitVendorForm() { const n = document.getElementById("vName").value.trim(); if (!n) return alert("請輸入廠商名稱"); state.vendors.push({ name: n, contact: document.getElementById("vContact").value.trim(), phone: document.getElementById("vPhone").value.trim(), note: document.getElementById("vNote").value.trim() }); closeModal("vendorModal"); renderAll(); }
     function openSettingsModal() { document.getElementById("apiUrlInput").value = localStorage.getItem(API_KEY) || ""; document.getElementById("settingsModal").classList.add("show"); }
-    function saveApiUrl() { localStorage.setItem(API_KEY, document.getElementById("apiUrlInput").value.trim()); closeModal("settingsModal"); alert("已儲存 API 網址！"); }
+    function saveApiUrl() { localStorage.setItem(API_KEY, document.getElementById("apiUrlInput").value.trim()); closeModal("settingsModal"); alert("已儲存 API 網址！"); loadFromCloud(); }
     function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+    // 雲端自動拉取設定：請將下面換成你部署後取得的 Apps Script /exec 網址
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/貼上你的真實網址/exec";
+
+    async function loadFromCloud() {
+      const apiUrl = localStorage.getItem(API_KEY) || DEFAULT_API_URL;
+      if (!apiUrl || apiUrl.includes("https://script.google.com/macros/s/AKfycbwCbaliiasSZa_VWWYP6UaT88DBdN4wr1M2xi7NUMGC7xtostTVun52fVy_4p7-z9xMgw/exec")) return;
+
+      try {
+        const res = await fetch(apiUrl);
+        const json = await res.json();
+        if (json.status === "ok" && json.data) {
+          if (json.data.points?.length) state.points = json.data.points;
+          if (json.data.projects?.length) state.projects = json.data.projects;
+          if (json.data.vendors?.length) state.vendors = json.data.vendors;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        }
+      } catch (err) {
+        console.warn("雲端讀取失敗，先顯示本機資料：", err);
+      }
+    }
+
     renderAll();
+    loadFromCloud();
   </script>
 </body>
 </html>
