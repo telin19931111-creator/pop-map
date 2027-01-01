@@ -858,7 +858,7 @@
     function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 
     // 雲端自動拉取設定：請將下面換成你部署後取得的 Apps Script /exec 網址
-    const DEFAULT_API_URL = "https://script.google.com/macros/s/貼上你的真實網址/exec";
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwCbaliiasSZa_VWWYP6UaT88DBdN4wr1M2xi7NUMGC7xtostTVun52fVy_4p7-z9xMgw/exec";
 
     async function loadFromCloud() {
       const apiUrl = localStorage.getItem(API_KEY) || DEFAULT_API_URL;
