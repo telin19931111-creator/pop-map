@@ -550,9 +550,21 @@
       if (saved) { try { return JSON.parse(saved); } catch (e) {} }
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
-    function toROC(dateStr) {
+    function normalizeDateStr(dateStr) {
       if (!dateStr) return "";
-      const [y, m, d] = dateStr.split("-").map(Number);
+      const s = String(dateStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return s.slice(0, 10);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+    function toROC(dateStr) {
+      const norm = normalizeDateStr(dateStr);
+      if (!norm) return "";
+      const [y, m, d] = norm.split("-").map(Number);
       return `${y - 1911}/${String(m).padStart(2, "0")}/${String(d).padStart(2, "0")}`;
     }
     function todayROC() {
@@ -560,11 +572,12 @@
       return `${n.getFullYear() - 1911}/${String(n.getMonth() + 1).padStart(2, "0")}/${String(n.getDate()).padStart(2, "0")}`;
     }
     function calcContractRange(startDate, months) {
-      if (!startDate || !months || months < 1) return { end: "", label: "未設定起租日" };
-      const [y, m, d] = startDate.split("-").map(Number);
+      const normStart = normalizeDateStr(startDate);
+      if (!normStart || !months || months < 1) return { end: "", label: "未設定起租日" };
+      const [y, m, d] = normStart.split("-").map(Number);
       const endObj = new Date(y, m - 1 + Number(months), d - 1);
       const endStr = `${endObj.getFullYear()}-${String(endObj.getMonth() + 1).padStart(2, "0")}-${String(endObj.getDate()).padStart(2, "0")}`;
-      return { end: endStr, label: `${toROC(startDate)} 00:00 ～ ${toROC(endStr)} 23:59（${months}個月）` };
+      return { end: endStr, label: `${toROC(normStart)} 00:00 ～ ${toROC(endStr)} 23:59（${months}個月）` };
     }
     function computeSequences(points) {
       let aIdx = 1, pIdx = 1;
@@ -803,7 +816,7 @@
         document.getElementById("pAddress").value = p.address; document.getElementById("pLat").value = p.lat; document.getElementById("pLng").value = p.lng;
         document.getElementById("pPhone").value = p.phone; document.getElementById("pSize").value = p.size || "";
         document.getElementById("pQuote").value = p.quote || ""; document.getElementById("pRent").value = p.rent || "";
-        document.getElementById("pStartDate").value = p.startDate || ""; document.getElementById("pMonths").value = p.months || 3;
+        document.getElementById("pStartDate").value = normalizeDateStr(p.startDate || ""); document.getElementById("pMonths").value = p.months || 3;
         document.getElementById("pCardUrl").value = p.cardUrl || ""; document.getElementById("pNote").value = p.note || "";
         renderCardPreview(p.cardUrl || "");
       } else {
@@ -857,12 +870,12 @@
     function saveApiUrl() { localStorage.setItem(API_KEY, document.getElementById("apiUrlInput").value.trim()); closeModal("settingsModal"); alert("已儲存 API 網址！"); loadFromCloud(); }
     function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 
-    // 雲端自動拉取設定：請將下面換成你部署後取得的 Apps Script /exec 網址
+    // 雲端自動拉取設定：已填入你的 Apps Script /exec 真實網址
     const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwCbaliiasSZa_VWWYP6UaT88DBdN4wr1M2xi7NUMGC7xtostTVun52fVy_4p7-z9xMgw/exec";
 
     async function loadFromCloud() {
       const apiUrl = localStorage.getItem(API_KEY) || DEFAULT_API_URL;
-      if (!apiUrl || apiUrl.includes("https://script.google.com/macros/s/AKfycbwCbaliiasSZa_VWWYP6UaT88DBdN4wr1M2xi7NUMGC7xtostTVun52fVy_4p7-z9xMgw/exec")) return;
+      if (!apiUrl || apiUrl.includes("貼上你的真實網址")) return;
 
       try {
         const res = await fetch(apiUrl);
